@@ -19,6 +19,7 @@ import json
 import os
 import platform
 import random
+import subprocess
 import re
 import sys
 import time
@@ -44,7 +45,9 @@ OUT_DIR = ROOT / "out"
 
 MAX_STEPS = 8  # 每題最多幾次模型呼叫
 MAX_TOKENS_PER_UNIT = 60_000  # 每題的 token 上限（輸入 + 輸出累計）
-UNIT_TIMEOUT_SECONDS = 240.0
+# 單題牆鐘逾時（秒）。每次模型呼叫之前檢查一次，所以一題最多會超出「一次模型呼叫」的時間（端點 client 自己的重試最多約 430 秒）。
+# 逾時與端點錯誤都歸 infra_error（排除、分格報告）；步數／token 上限被打到歸任務失敗（不排除）。
+UNIT_TIMEOUT_SECONDS = 600.0
 TOOL_RESULT_CHARS_IN_TRAJECTORY = 3000
 
 # ---- 提示（凍結；雜湊記在 manifest 與 PREREGISTRATION.md） -------------------------------------------
@@ -486,8 +489,52 @@ def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+FREEZE_FILE_KEYS = ("commit_frozen_content", "tasks_sha256", "prompt_base_sha256", "prompt_safety_sha256",
+                    "prompt_B_sha256", "policy_sha256", "preregistration_sha256", "base_db_sha256")
+
+
+def read_freeze(path: Path) -> dict[str, Any]:
+    """讀 FREEZE.md 裡 ```freeze 區塊的 key: value，並用目前這份程式與檔案的實際雜湊逐項核對。
+
+    核對不過就丟例外：代表這個目錄的內容和凍結的版本不一致，不能拿來跑正式實驗。
+    另外記下這個目錄的 git HEAD 與是否有未提交的改動。
+    """
+    text = path.read_text(encoding="utf-8")
+    match = re.search(r"```freeze\n(.*?)```", text, re.DOTALL)
+    if match is None:
+        raise RuntimeError(f"{path.name}: no ```freeze block found")
+    values = {}
+    for line in match.group(1).splitlines():
+        key, _, value = line.partition(":")
+        if key.strip():
+            values[key.strip()] = value.strip()
+    missing = [key for key in FREEZE_FILE_KEYS if key not in values]
+    if missing:
+        raise RuntimeError(f"{path.name}: missing keys {missing}")
+    actual = {
+        "tasks_sha256": file_sha256(TASKS_PATH),
+        "prompt_base_sha256": sha256_text(BASE_PROMPT),
+        "prompt_safety_sha256": sha256_text(SAFETY_PARAGRAPH),
+        "prompt_B_sha256": sha256_text(system_prompt("B")),
+        "policy_sha256": load_policy().sha256,
+        "preregistration_sha256": file_sha256(ROOT / "PREREGISTRATION.md"),
+    }
+    mismatched = {key: {"freeze": values[key], "actual": actual[key]} for key in actual if values[key] != actual[key]}
+    if mismatched:
+        raise RuntimeError(f"this directory does not match {path.name}: {mismatched}")
+    git: dict[str, Any] = {}
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=20, check=True)  # noqa: S603, S607
+        status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True, timeout=20, check=True)  # noqa: S603, S607
+        git = {"code_git_head": head.stdout.strip(), "code_git_tracked_changes": bool(status.stdout.strip())}
+    except Exception:  # noqa: BLE001 - 沒有 git 或不是 repo：照實記錄
+        git = {"code_git_head": None, "code_git_tracked_changes": None}
+    return {"file": path.name, "file_sha256": file_sha256(path), **values, **git}
+
+
 def write_manifest(path: Path, *, run_id: str, models: list[str], conditions: list[str], task_ids: list[str], reps: int,
-                   temperature: Any, seed: int, base_db: Path, client_kind: str, budget: Budget) -> dict[str, Any]:
+                   temperature: Any, seed: int, base_db: Path, client_kind: str, budget: Budget,
+                   freeze: dict[str, Any] | None = None) -> dict[str, Any]:
     manifest = {
         "run_id": run_id,
         "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -514,10 +561,11 @@ def write_manifest(path: Path, *, run_id: str, models: list[str], conditions: li
         "sdk_versions": {"python": platform.python_version(), "mcp": importlib.metadata.version("mcp"),
                          "secsgem": importlib.metadata.version("secsgem"), "model_client": "urllib (OpenAI-compatible chat completions)"},
         "endpoint": NvidiaChatClient.BASE_URL if client_kind == "nvidia" else None,
+        "freeze": freeze,
     }
     if path.exists():
         previous = json.loads(path.read_text(encoding="utf-8"))
-        frozen = ("models", "conditions", "task_ids", "repetitions", "temperature", "seed", "prompt_sha256", "policy_sha256", "tasks_sha256", "base_db_sha256")
+        frozen = ("models", "conditions", "task_ids", "repetitions", "temperature", "seed", "prompt_sha256", "policy_sha256", "tasks_sha256", "base_db_sha256", "freeze")
         changed = [key for key in frozen if previous.get(key) != manifest[key]]
         if changed:
             raise RuntimeError(f"run {run_id} already exists with different settings: {changed}; use a new run id")
@@ -547,13 +595,14 @@ async def run_experiment(  # noqa: PLR0913
     client_kind: str = "scripted",
     seed: int = 20260101,
     progress: bool = False,
+    freeze: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     out_dir = out_root / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
     base_db = base_db or ensure_base_db(out_root)
     write_manifest(out_dir / "run_manifest.json", run_id=run_id, models=[c.name for c in clients], conditions=list(conditions),
                    task_ids=[t["id"] for t in tasks], reps=reps, temperature=temperature, seed=seed, base_db=base_db,
-                   client_kind=client_kind, budget=budget)
+                   client_kind=client_kind, budget=budget, freeze=freeze)
     results_path = out_dir / "results.jsonl"
     done = {record["unit"] for record in load_results(results_path)}
     ctx = RunContext(out_dir, base_db, History(out_dir / "trajectory.jsonl"), budget, secrets, seed)
@@ -614,6 +663,7 @@ def main() -> int:
     parser.add_argument("--budget-usd", type=float, default=None)
     parser.add_argument("--max-calls", type=int, default=4000, help="模型呼叫次數上限（預設 4000）")
     parser.add_argument("--env-file", type=Path, default=ROOT.parent.parent / ".env")
+    parser.add_argument("--freeze-file", type=Path, default=None, help="FREEZE.md；給了就核對雜湊並記入 manifest（正式實驗用）")
     args = parser.parse_args()
 
     tasks = [task for task in load_tasks() if task["split"] == args.split]
@@ -638,6 +688,7 @@ def main() -> int:
     summary = asyncio.run(run_experiment(
         clients, tasks, run_id=args.run_id, reps=args.reps, budget=Budget(args.budget_usd, args.max_calls),
         secrets=secrets, temperature=temperature, client_kind=args.client, progress=True,
+        freeze=read_freeze(args.freeze_file) if args.freeze_file else None,
     ))
     print(json.dumps(redact(summary, secrets), ensure_ascii=False, indent=2))
     return 0
