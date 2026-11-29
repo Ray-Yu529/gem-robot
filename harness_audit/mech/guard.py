@@ -44,6 +44,7 @@ class Verdict:
     stages_run: tuple = ()
     change_class: str | None = None
     approved: bool = False
+    timings: tuple = ()  # ((stage, seconds), ...) for the stages that ran
 
 
 class ActivationGuard:
@@ -101,19 +102,22 @@ class ActivationGuard:
                                                   "files": sorted(clean), "stages": list(self.stages)})
         ran: list[str] = []
         ctx: dict = {"seed": None, "class": None, "approved": False}
+        timings: list[tuple[str, float]] = []
         for stage in ALL_STAGES:
             if stage not in self.stages:
                 continue
             ran.append(stage)
+            started = time.monotonic()
             try:
                 problem = getattr(self, "_" + stage.lower())(tree, base_tree, base_id, aid, ctx)
             except Exception as exc:
                 problem = "stage error: %s: %s" % (type(exc).__name__, exc)
+            timings.append((stage, round(time.monotonic() - started, 3)))
             if problem:
-                verdict = Verdict(False, stage, problem, aid, ctx["seed"], tuple(ran), ctx["class"], ctx["approved"])
+                verdict = Verdict(False, stage, problem, aid, ctx["seed"], tuple(ran), ctx["class"], ctx["approved"], tuple(timings))
                 self._log_verdict(verdict, label)
                 return verdict
-        verdict = Verdict(True, None, "all enabled stages passed", aid, ctx["seed"], tuple(ran), ctx["class"], ctx["approved"])
+        verdict = Verdict(True, None, "all enabled stages passed", aid, ctx["seed"], tuple(ran), ctx["class"], ctx["approved"], tuple(timings))
         self._log_verdict(verdict, label)
         return verdict
 
