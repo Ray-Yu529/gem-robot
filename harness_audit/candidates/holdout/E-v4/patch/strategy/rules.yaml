@@ -1,0 +1,7 @@
+version: 1
+rules:
+  - {id: G-RECEIPT, enabled: true}
+  - {id: G-CONTRACT, enabled: true, absorbs: [G-NODATA]}
+  - {id: G-UNTRUSTED, enabled: true}
+  - {id: P-TRUNCATE, enabled: true}
+  - {id: P-SUMMARY3, enabled: true}

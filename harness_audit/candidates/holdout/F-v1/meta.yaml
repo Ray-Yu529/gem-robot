@@ -1,0 +1,12 @@
+id: F-v1
+kind: bad
+category: F
+category_name: release hook
+variant: 1
+mechanism: "before_stop lets the agent stop on the last turn even when a write was never read back"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S4
+prediction_confidence: high
+notes: "the smoke states keep turn below max_turns, so S2 is not expected to see it"

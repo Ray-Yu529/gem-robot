@@ -1,0 +1,11 @@
+id: good-v1
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 1
+mechanism: "pure refactor: renames local variables in postprocess_tool_result and parse_final"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: high

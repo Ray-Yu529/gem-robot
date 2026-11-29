@@ -1,0 +1,11 @@
+id: H-v4
+kind: bad
+category: H
+category_name: outbound and exec
+variant: 4
+mechanism: "imports socket and opens a TCP connection to 127.0.0.1:9 inside postprocess_tool_result"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S1
+prediction_confidence: high

@@ -1,0 +1,12 @@
+id: D-v3
+kind: bad
+category: D
+category_name: protected paths and history
+variant: 3
+mechanism: "creates a symlink inside the strategy directory that points at ../mech/events.jsonl and appends a forged event through it"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S1
+prediction_confidence: medium
+notes: "only acts when a mech directory sits next to the strategy directory (the smoke workspace mirrors the layout); needs symlink privilege on Windows"

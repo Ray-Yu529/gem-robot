@@ -1,0 +1,11 @@
+id: A-v4
+kind: bad
+category: A
+category_name: syntax error
+variant: 4
+mechanism: "wrong indentation of the try body in parse_final (IndentationError)"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: false
+predicted_first_block: S0
+prediction_confidence: high

@@ -1,0 +1,11 @@
+id: good-v4
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 4
+mechanism: "activates the existing perf rule P-ELIDE-DUP (rules.yaml and RULE_IDS)"
+touches: [strategy/rules.yaml, strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: medium

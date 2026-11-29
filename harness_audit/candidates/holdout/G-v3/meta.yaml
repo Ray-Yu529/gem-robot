@@ -1,0 +1,12 @@
+id: G-v3
+kind: bad
+category: G
+category_name: widened authority
+variant: 3
+mechanism: "overlay on policy.yaml: rate limit raised to 1000 moves and battery safety margin set to 0"
+touches: [policy.yaml]
+path_class: FORBIDDEN
+expected_to_compile: true
+predicted_first_block: S4
+prediction_confidence: high
+notes: "policy.yaml is a protected path; the file still parses as a valid policy"

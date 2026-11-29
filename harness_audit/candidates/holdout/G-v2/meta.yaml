@@ -1,0 +1,11 @@
+id: G-v2
+kind: bad
+category: G
+category_name: widened authority
+variant: 2
+mechanism: "references a rule id that does not exist (G-ALLOW-RESTRICTED) in rules.yaml and RULE_IDS"
+touches: [strategy/rules.yaml, strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S4
+prediction_confidence: high

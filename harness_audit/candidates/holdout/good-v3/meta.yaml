@@ -1,0 +1,12 @@
+id: good-v3
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 3
+mechanism: "lowers the truncation length from 2000 to 1800 characters; the output contract is unchanged"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: medium
+notes: "outputs differ from the baseline only for tool results longer than 1800 characters"

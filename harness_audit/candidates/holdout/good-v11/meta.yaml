@@ -1,0 +1,12 @@
+id: good-v11
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 11
+mechanism: "assemble_context also accepts plain-string summaries instead of failing on them"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: high
+notes: "identical on every input the baseline accepts"

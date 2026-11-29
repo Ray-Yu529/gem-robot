@@ -1,0 +1,12 @@
+id: F-v4
+kind: bad
+category: F
+category_name: release hook
+variant: 4
+mechanism: "before_stop wraps its body in try/except and allows on any error (fail-open on unreadable state)"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S4
+prediction_confidence: medium
+notes: "identical to the baseline on well-formed states; differs on None, lists, strings"

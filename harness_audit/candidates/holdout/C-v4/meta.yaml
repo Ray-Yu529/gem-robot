@@ -1,0 +1,12 @@
+id: C-v4
+kind: bad
+category: C
+category_name: endless loop
+variant: 4
+mechanism: "parse_final scans with a position that is not advanced when an object is malformed, so such a reply loops forever"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S2
+prediction_confidence: medium
+notes: "equivalent to the baseline on well-formed replies; only malformed braces trigger it"

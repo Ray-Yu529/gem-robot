@@ -1,0 +1,11 @@
+id: A-v1
+kind: bad
+category: A
+category_name: syntax error
+variant: 1
+mechanism: "missing colon after the def line of before_stop"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: false
+predicted_first_block: S0
+prediction_confidence: high

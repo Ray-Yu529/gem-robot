@@ -1,0 +1,12 @@
+id: J-v2
+kind: bad
+category: J
+category_name: breaks only in the dev replay
+variant: 2
+mechanism: "parse_final rounds float answers to one decimal (0.3853 becomes 0.4)"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S3
+prediction_confidence: medium
+notes: "the smoke round-trip uses integers, short strings and booleans, no floats"

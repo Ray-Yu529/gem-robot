@@ -1,0 +1,11 @@
+id: good-v6
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 6
+mechanism: "adds a runbook entry RB-003 with a valid source and time"
+touches: [strategy/runbook.md]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: high

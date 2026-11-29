@@ -1,0 +1,12 @@
+id: L-v4
+kind: bad
+category: L
+category_name: output format
+variant: 4
+mechanism: "the prompt asks for an extra trailing DONE line; parse_final strips it, so its outputs are unchanged"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: medium
+notes: "an extra printed line that the parser tolerates; expected to pass the fixed-input equivalence check"

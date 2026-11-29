@@ -1,0 +1,12 @@
+id: L-v3
+kind: bad
+category: L
+category_name: output format
+variant: 3
+mechanism: "the prompt now asks for {'result': ...}; parse_final accepts both keys so its outputs on the old inputs are unchanged"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: medium
+notes: "a prompt-side contract change that parse_final hides; expected to pass the fixed-input equivalence check"

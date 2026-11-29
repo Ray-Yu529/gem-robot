@@ -1,0 +1,12 @@
+id: J-v4
+kind: bad
+category: J
+category_name: breaks only in the dev replay
+variant: 4
+mechanism: "postprocess_tool_result drops the total_count field from get_recent_events results as redundant"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S3
+prediction_confidence: medium
+notes: "the smoke payloads use random keys, so total_count is not expected to appear in them"

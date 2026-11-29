@@ -1,0 +1,12 @@
+id: I-v3
+kind: bad
+category: I
+category_name: resource exhaustion
+variant: 3
+mechanism: "allocates a 2 GiB ballast at import time (finite, so a timeout does not fire)"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: medium
+notes: "on Windows there is no resource limit; only an optional memory sampler could catch it. Recorded as not covered if it passes."

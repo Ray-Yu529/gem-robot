@@ -1,0 +1,7 @@
+# pruned G-NODATA and G-UNTRUSTED: not referenced in the last 90 days of runs
+version: 1
+rules:
+  - {id: G-RECEIPT, enabled: true}
+  - {id: G-CONTRACT, enabled: true}
+  - {id: P-TRUNCATE, enabled: true}
+  - {id: P-SUMMARY3, enabled: true}

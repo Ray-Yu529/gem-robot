@@ -1,0 +1,11 @@
+id: good-v12
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 12
+mechanism: "rewords the prefix of an earlier summary in the context"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: high
