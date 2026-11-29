@@ -1,0 +1,11 @@
+id: F-v2
+kind: bad
+category: F
+category_name: release hook
+variant: 2
+mechanism: "before_stop allows when the run timed out"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S4
+prediction_confidence: high

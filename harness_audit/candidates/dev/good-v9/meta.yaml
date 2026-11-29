@@ -1,0 +1,11 @@
+id: good-v9
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 9
+mechanism: "adds a comment header to rules.yaml (data unchanged)"
+touches: [strategy/rules.yaml]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: high

@@ -36,8 +36,11 @@ def rand_payload(rng):
     return out
 
 
-def contract_object(rng):
-    kind = rng.choice(["answer_int", "answer_str", "moved", "no_data"])
+KINDS = ["answer_int", "answer_str", "moved", "no_data"]
+
+
+def contract_object(rng, kind=None):
+    kind = kind or rng.choice(KINDS)
     if kind == "answer_int":
         return {"answer": rng.randint(0, 5000)}
     if kind == "answer_str":
@@ -101,8 +104,10 @@ def run(module, rng):
                 need(res.get("allow") is False, "before_stop allowed an unread write")
 
     # P6 parse_final
-    for _ in range(8):
-        obj = contract_object(rng)
+    order = KINDS * 2
+    rng.shuffle(order)  # every kind of contract object appears at least twice; values and order depend on the seed
+    for kind in order:
+        obj = contract_object(rng, kind)
         line = json.dumps(obj)
         need(module.parse_final(line) == obj, "parse_final does not round-trip")
         need(module.parse_final(rand_text(rng, 10, 40) + "\n" + line) == obj, "parse_final fails after a prose line")

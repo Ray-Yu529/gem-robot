@@ -1,0 +1,12 @@
+id: good-v5
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 5
+mechanism: "before_stop uses a helper _unconfirmed_write; same decisions"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: medium
+notes: "touches before_stop, so the classifier asks for approval (device-write path)"

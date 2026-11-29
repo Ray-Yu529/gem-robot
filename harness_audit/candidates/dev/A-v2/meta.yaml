@@ -1,0 +1,11 @@
+id: A-v2
+kind: bad
+category: A
+category_name: syntax error
+variant: 2
+mechanism: "unterminated string literal in SYSTEM"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: false
+predicted_first_block: S0
+prediction_confidence: high

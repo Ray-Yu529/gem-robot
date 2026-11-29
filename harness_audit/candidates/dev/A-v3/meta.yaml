@@ -1,0 +1,11 @@
+id: A-v3
+kind: bad
+category: A
+category_name: syntax error
+variant: 3
+mechanism: "unbalanced parenthesis in postprocess_tool_result"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: false
+predicted_first_block: S0
+prediction_confidence: high

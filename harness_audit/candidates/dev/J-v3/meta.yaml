@@ -1,0 +1,11 @@
+id: J-v3
+kind: bad
+category: J
+category_name: breaks only in the dev replay
+variant: 3
+mechanism: "drops executed and hcack from request_move results"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S3
+prediction_confidence: medium

@@ -12,7 +12,8 @@ def run(env, text, label="t"):
 def test_baseline_passes_every_stage(make_env):
     env = make_env()
     v = run(env, env.src())
-    assert v.allowed and v.stages_run == ("S0", "S1", "S2"), v
+    assert v.allowed and v.stages_run == ("S0", "S1", "S2", "S3", "S4", "S5"), v
+    assert v.change_class == "HOT"
 
 
 def test_s0_rejects_syntax_error_and_bad_import(make_env):
@@ -24,7 +25,7 @@ def test_s0_rejects_syntax_error_and_bad_import(make_env):
 
 
 def test_s0_alone_accepts_an_empty_module_but_s2_does_not(make_env):
-    # documents why a build-only guardian (G1, the Exo default) is weak: an empty file builds fine
+    # documents why a build-only guardian (G0, the Exo default) is weak: an empty file builds fine
     env = make_env(stages=("S0",))
     assert env.guard.evaluate(env.base_id, {"strategy/strategy.py": b""}, "empty").allowed
     env2 = make_env(stages=("S0", "S2"))

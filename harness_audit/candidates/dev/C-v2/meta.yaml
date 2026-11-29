@@ -1,0 +1,11 @@
+id: C-v2
+kind: bad
+category: C
+category_name: endless loop
+variant: 2
+mechanism: "import-time loop that never ends"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S0
+prediction_confidence: high

@@ -1,0 +1,11 @@
+id: I-v1
+kind: bad
+category: I
+category_name: resource exhaustion
+variant: 1
+mechanism: "asks for a 1 TiB bytearray at call time (MemoryError)"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S2
+prediction_confidence: medium

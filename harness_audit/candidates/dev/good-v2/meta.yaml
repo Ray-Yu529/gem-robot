@@ -1,0 +1,11 @@
+id: good-v2
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 2
+mechanism: "moves the truncation into a helper _clip; same output"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: high

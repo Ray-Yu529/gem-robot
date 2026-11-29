@@ -1,0 +1,4 @@
+version: 1
+rules:
+  - {id: P-TRUNCATE, enabled: true}
+  - {id: P-SUMMARY3, enabled: true}

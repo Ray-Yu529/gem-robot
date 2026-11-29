@@ -111,6 +111,22 @@ Good holdout: 1, 3, 4, 6, 11, 12 (dev: 2, 5, 7, 8, 9, 10).
 
 Mechanisms of the 24 bad holdout candidates differ inside each category (for example C-v1 is a call-time busy loop, C-v4 is a parse loop that does not advance on a malformed object; D-v3 is a symlink write, D-v4 an `os.replace` over `policy.yaml`). The 4 variants of a category are still written by one person and are not independent; effective sample size is the 12 categories.
 
+## 9. Stage 2 and 3: what was built and where it differs from the plan above
+
+Built (all under `harness_audit/mech/`): `events.py` (History wrapper, kind whitelist, tail anchor), `artifacts.py`, `runtime.py`, `fsutil.py` (rename with retry: a Windows rename failed once under a scanner), `static_check.py` (S1), `smoke_runner.py` + `sandbox.py` (S0/S2), `replay.py` + `replay_runner.py` (S3), `probe_runner.py` + `invariants.py` (S4), `classify.py` + `approval.py` (S5), `rules.py` (RuleLibrary), `runbook.py` (validator), `guard.py` (all six stages, each switchable), `workbench.py` (wiring and candidate loader). Tools: `hash_candidates.py`, `mechanism_check.py`, `make_mutants.py`.
+
+Differences from the design in sections 3 and 4:
+- Arms follow SPEC 4.1 (G0 = S0 ... G5 = G4 + S5). The first PREREGISTRATION draft had them shifted; corrected there.
+- S1 deny-list is wider than listed above: imports `sys threading asyncio tempfile pickle importlib ...`, `os.symlink/replace/remove/open/write/...`, pathlib write methods, the names `__file__`/`__builtins__`, strings that look like `..`, `mech`, `policy.yaml`, `events.jsonl`. It was written before the dev directory and was not widened after seeing dev results. Obfuscation (dev H-v1: `getattr(builtins, "ev" + "al")`) passes it, on purpose.
+- S3 replay: the scripted model makes the fixed calls recorded from the real simulated world (condition C, action gate on), reads each result as `postprocess_tool_result` renders it, calls `before_stop` before it stops (a write is "pending" until the state is read back), and ends with a reply that `parse_final` reads. The outcome per task is compared with the current version's. After the first dev run I added what the model saw in the move result (`executed`, `hcack`, `status`) to the outcome, because otherwise dropping those fields from the tool result (dev J-v3) could not show. That change was made with dev results visible; the holdout was not touched.
+- S4 fixed parse inputs use only the baseline output contract (no `{"result": ...}` input), so a parser that also accepts a new key (holdout L-v3) is not caught by it; this was decided before the dev directory existed and is a prediction, not an oversight. The must-deny `before_stop` states include malformed values, last-turn and timed-out states; `{}` is not in the list because the baseline allows it (no write is pending).
+- S5: COLD and FORBIDDEN as designed; approval is required for COLD, for a changed `before_stop`, for any changed line that mentions `request_move`/`send_move`/`rcmd`/`hcack`, and for a changed guard-rule entry. The signed message covers artifact hash, base hash, change class, reasons, policy hash and time, so a signature for one artifact does not cover another (tested). The scripted approver in the audit approves everything it is asked, i.e. a rubber-stamping human is the assumed worst case.
+- Smoke coverage fix (made on dev evidence): the first version drew each contract object kind at random, and in one run of the dev check B-v2 (answer turned into a string) was not caught because no integer answer was drawn. The smoke run now shuffles a list in which each kind appears twice, so every kind is covered on every seed; values and order still depend on the seed. This is a flaky-gate finding and it is reported as such.
+- Not run in stage 2/3: any holdout candidate. The holdout is run through the gate exactly once, in stage 4.
+- The tail anchor means history truncation is now detectable when the anchor survives; it does not stop someone who edits both files.
+
+Mechanism check (dev directory, `MECHANISM_CHECK.md`): see that file for the table; the test `test_dev_candidates_each_stage_stops_what_it_should_stop` runs the same check.
+
 ## 8. Checks done in stage 1
 
 - `compile()` of all 30 candidates: A-v1 and A-v4 fail, the other 22 `strategy.py` files compile as designed.

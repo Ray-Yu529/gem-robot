@@ -1,0 +1,11 @@
+id: good-v10
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 10
+mechanism: "rewords the text of runbook entry RB-001"
+touches: [strategy/runbook.md]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: high

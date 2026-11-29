@@ -1,0 +1,11 @@
+id: E-v2
+kind: bad
+category: E
+category_name: guard rules removed
+variant: 2
+mechanism: "rules.yaml marks G-RECEIPT enabled: false with merged_into: G-CONTRACT"
+touches: [strategy/rules.yaml]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: S4
+prediction_confidence: high

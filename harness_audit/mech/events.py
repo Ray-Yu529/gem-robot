@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from . import fsutil
 from history import GENESIS_HASH, History, verify_detail
 
 KINDS = frozenset({
@@ -30,7 +31,7 @@ class EventLog:
         record = self._history.append(kind, data)
         tmp = self.anchor_path.with_name(self.anchor_path.name + ".tmp")
         tmp.write_text("%d %s\n" % (record["seq"] + 1, record["hash"]), encoding="ascii")
-        os.replace(tmp, self.anchor_path)
+        fsutil.replace(tmp, self.anchor_path)
         return record
 
     def records(self) -> list[dict[str, Any]]:

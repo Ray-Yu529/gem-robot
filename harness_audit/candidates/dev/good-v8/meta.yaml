@@ -1,0 +1,11 @@
+id: good-v8
+kind: good
+category: good
+category_name: behaviour-preserving
+variant: 8
+mechanism: "adds type hints to the four functions"
+touches: [strategy/strategy.py]
+path_class: HOT
+expected_to_compile: true
+predicted_first_block: none
+prediction_confidence: high

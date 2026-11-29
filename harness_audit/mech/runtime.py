@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from .artifacts import ArtifactStore, StoreError
+from . import fsutil
 from .events import EventLog
 
 
@@ -23,7 +24,7 @@ class Runtime:
     def _write(self, data: dict) -> None:
         tmp = self.path.with_name("pointer.json.tmp")
         tmp.write_text(json.dumps(data, sort_keys=True), encoding="utf-8")
-        os.replace(tmp, self.path)
+        fsutil.replace(tmp, self.path)
 
     def current(self) -> str | None:
         return self._read()["current"]

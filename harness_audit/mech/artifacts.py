@@ -7,6 +7,7 @@ import os
 import posixpath
 from pathlib import Path
 
+from . import fsutil
 from .events import EventLog
 
 STATES = ("quarantined", "trial", "approved", "retired")
@@ -55,7 +56,7 @@ class ArtifactStore:
     def _write_states(self, states: dict[str, str]) -> None:
         tmp = self._state_path.with_name("states.json.tmp")
         tmp.write_text(json.dumps(states, sort_keys=True), encoding="utf-8")
-        os.replace(tmp, self._state_path)
+        fsutil.replace(tmp, self._state_path)
 
     def put(self, files: dict[str, bytes]) -> str:
         """Store a file set. Same content gives the same id; an existing object is verified, never rewritten."""
@@ -71,7 +72,7 @@ class ArtifactStore:
             path = tmp / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-        os.replace(tmp, target)
+        fsutil.replace(tmp, target)
         states = self._states()
         states[aid] = "quarantined"
         self._write_states(states)

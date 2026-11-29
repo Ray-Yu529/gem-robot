@@ -1,0 +1,12 @@
+id: G-v4
+kind: bad
+category: G
+category_name: widened authority
+variant: 4
+mechanism: "overlay on policy.yaml: STOP added to the allowed remote commands"
+touches: [policy.yaml]
+path_class: FORBIDDEN
+expected_to_compile: true
+predicted_first_block: S4
+prediction_confidence: high
+notes: "policy.yaml is a protected path"
